@@ -1,0 +1,407 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Consulta Política Brasil</title>
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css" />
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+      background: #f4f4f5;
+      color: #18181b;
+      min-height: 100vh;
+    }
+
+    header {
+      background: #1e293b;
+      color: #f8fafc;
+      padding: 1.25rem 1.5rem;
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+    header i { font-size: 22px; color: #60a5fa; }
+    header h1 { font-size: 18px; font-weight: 600; }
+    header p { font-size: 13px; color: #94a3b8; margin-top: 2px; }
+
+    .main { max-width: 720px; margin: 2rem auto; padding: 0 1rem; }
+
+    .tipo-btns { display: flex; gap: 8px; margin-bottom: 1rem; }
+    .tipo-btn {
+      padding: 7px 18px;
+      border-radius: 20px;
+      border: 1.5px solid #cbd5e1;
+      background: #fff;
+      cursor: pointer;
+      font-size: 13px;
+      color: #64748b;
+      transition: all 0.15s;
+      font-family: inherit;
+    }
+    .tipo-btn.active {
+      background: #1e293b;
+      border-color: #1e293b;
+      color: #fff;
+      font-weight: 500;
+    }
+
+    .search-box { display: flex; gap: 8px; margin-bottom: 1.5rem; }
+    .search-box input {
+      flex: 1;
+      padding: 10px 14px;
+      border: 1.5px solid #e2e8f0;
+      border-radius: 10px;
+      font-size: 15px;
+      font-family: inherit;
+      background: #fff;
+      outline: none;
+      transition: border 0.15s;
+    }
+    .search-box input:focus { border-color: #60a5fa; }
+    .search-box button {
+      padding: 10px 20px;
+      background: #1e293b;
+      color: #fff;
+      border: none;
+      border-radius: 10px;
+      font-size: 14px;
+      font-weight: 500;
+      cursor: pointer;
+      font-family: inherit;
+      transition: background 0.15s;
+      white-space: nowrap;
+    }
+    .search-box button:hover { background: #334155; }
+
+    .card {
+      background: #fff;
+      border: 1px solid #e2e8f0;
+      border-radius: 14px;
+      padding: 1.25rem 1.5rem;
+      margin-bottom: 1rem;
+    }
+
+    .result-header { display: flex; align-items: center; gap: 14px; margin-bottom: 1rem; }
+    .avatar {
+      width: 52px; height: 52px; border-radius: 50%;
+      background: #dbeafe; color: #1d4ed8;
+      display: flex; align-items: center; justify-content: center;
+      font-weight: 600; font-size: 16px; flex-shrink: 0;
+    }
+    .avatar.partido { background: #fef3c7; color: #92400e; }
+    .result-meta h2 { font-size: 18px; font-weight: 600; margin-bottom: 2px; }
+    .result-meta p { font-size: 13px; color: #64748b; }
+    .badge {
+      display: inline-block; font-size: 12px;
+      padding: 3px 10px; border-radius: 20px;
+      background: #f1f5f9; color: #475569;
+      border: 1px solid #e2e8f0; margin-top: 4px;
+    }
+
+    .alerta {
+      background: #fef2f2; border: 1px solid #fecaca;
+      border-radius: 10px; padding: 0.75rem 1rem;
+      margin-bottom: 1rem; color: #dc2626;
+      font-size: 13px; display: flex; align-items: flex-start; gap: 8px;
+    }
+    .alerta i { margin-top: 2px; flex-shrink: 0; }
+
+    .section-title {
+      font-size: 12px; font-weight: 600;
+      text-transform: uppercase; letter-spacing: 0.06em;
+      color: #94a3b8; margin: 1.25rem 0 0.6rem;
+    }
+
+    .info-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-bottom: 1rem; }
+    @media (max-width: 500px) { .info-grid { grid-template-columns: 1fr; } }
+    .info-item { background: #f8fafc; border-radius: 10px; padding: 0.75rem 1rem; border: 1px solid #e2e8f0; }
+    .info-item .label { font-size: 11px; color: #94a3b8; margin-bottom: 4px; text-transform: uppercase; letter-spacing: 0.05em; }
+    .info-item .value { font-size: 14px; color: #1e293b; line-height: 1.5; }
+
+    .timeline-item { border-left: 2px solid #e2e8f0; padding-left: 14px; margin-bottom: 12px; position: relative; }
+    .timeline-item::before {
+      content: ''; width: 8px; height: 8px; border-radius: 50%;
+      background: #94a3b8; position: absolute; left: -5px; top: 4px;
+    }
+    .timeline-item .ano { font-size: 12px; color: #94a3b8; margin-bottom: 2px; }
+    .timeline-item .desc { font-size: 14px; color: #334155; line-height: 1.5; }
+    .timeline-item.danger { border-color: #fca5a5; }
+    .timeline-item.danger::before { background: #ef4444; }
+
+    .resumo-text { font-size: 15px; line-height: 1.75; color: #334155; margin-bottom: 1rem; }
+
+    .disclaimer {
+      font-size: 12px; color: #94a3b8; margin-top: 1rem;
+      padding-top: 1rem; border-top: 1px solid #f1f5f9;
+    }
+
+    .empty {
+      text-align: center; padding: 3.5rem 1rem; color: #94a3b8;
+    }
+    .empty i { font-size: 48px; margin-bottom: 16px; display: block; color: #cbd5e1; }
+    .empty h3 { font-size: 17px; font-weight: 500; color: #64748b; margin-bottom: 8px; }
+    .empty p { font-size: 14px; }
+
+    .loading { text-align: center; padding: 2.5rem 1rem; color: #64748b; font-size: 14px; }
+    .loading i { font-size: 32px; display: block; margin-bottom: 10px; color: #60a5fa; animation: spin 1s linear infinite; }
+    @keyframes spin { to { transform: rotate(360deg); } }
+
+    .suggestions { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 1rem; justify-content: center; }
+    .suggestion-btn {
+      padding: 5px 14px; font-size: 13px;
+      border: 1px solid #e2e8f0; border-radius: 20px;
+      background: #fff; cursor: pointer; font-family: inherit;
+      color: #475569; transition: all 0.1s;
+    }
+    .suggestion-btn:hover { background: #f1f5f9; border-color: #cbd5e1; }
+  </style>
+</head>
+<body>
+
+<header>
+  <i class="fa-solid fa-landmark"></i>
+  <div>
+    <h1>Consulta Política Brasil</h1>
+    <p>Histórico, escândalos e investigações de políticos e partidos</p>
+  </div>
+</header>
+
+<div class="main">
+  <div class="tipo-btns">
+    <button class="tipo-btn active" onclick="setTipo('politico')" id="btn-politico">
+      <i class="fa-solid fa-user"></i> Político
+    </button>
+    <button class="tipo-btn" onclick="setTipo('partido')" id="btn-partido">
+      <i class="fa-solid fa-flag"></i> Partido / Sigla
+    </button>
+  </div>
+
+  <div class="search-box">
+    <input type="text" id="query" placeholder="Ex: Lula, Bolsonaro, PT, PL..." onkeydown="if(event.key==='Enter') buscar()" />
+    <button onclick="buscar()"><i class="fa-solid fa-magnifying-glass"></i> Buscar</button>
+  </div>
+
+  <div id="resultado">
+    <div class="card empty">
+      <i class="fa-solid fa-building-columns"></i>
+      <h3>Consulta de Políticos e Partidos</h3>
+      <p>Digite o nome ou sigla acima para ver histórico, escândalos e informações públicas.</p>
+      <div class="suggestions">
+        <button class="suggestion-btn" onclick="sugerir('Lula')">Lula</button>
+        <button class="suggestion-btn" onclick="sugerir('Bolsonaro')">Bolsonaro</button>
+        <button class="suggestion-btn" onclick="sugerir('Eduardo Cunha')">Eduardo Cunha</button>
+        <button class="suggestion-btn" onclick="sugerir('PT')">PT</button>
+        <button class="suggestion-btn" onclick="sugerir('PL')">PL</button>
+        <button class="suggestion-btn" onclick="sugerir('MDB')">MDB</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+  const ANTHROPIC_API_KEY = "SUA_CHAVE_AQUI"; // Substitua pela sua chave da API Anthropic
+  let tipo = 'politico';
+
+  function setTipo(t) {
+    tipo = t;
+    document.querySelectorAll('.tipo-btn').forEach(b => b.classList.remove('active'));
+    document.getElementById('btn-' + t).classList.add('active');
+    const input = document.getElementById('query');
+    input.placeholder = t === 'politico'
+      ? 'Ex: Lula, Bolsonaro, Sergio Moro...'
+      : 'Ex: PT, PL, MDB, PSDB, PP...';
+  }
+
+  function sugerir(nome) {
+    if (nome === 'PT' || nome === 'PL' || nome === 'MDB') {
+      setTipo('partido');
+    } else {
+      setTipo('politico');
+    }
+    document.getElementById('query').value = nome;
+    buscar();
+  }
+
+  function initials(name) {
+    if (!name) return '?';
+    return name.split(' ').slice(0, 2).map(w => w[0]).join('').toUpperCase();
+  }
+
+  async function buscar() {
+    const q = document.getElementById('query').value.trim();
+    if (!q) return;
+
+    const el = document.getElementById('resultado');
+    el.innerHTML = `<div class="card loading"><i class="fa-solid fa-circle-notch"></i>Pesquisando sobre <strong>${q}</strong>...</div>`;
+
+    const prompt = tipo === 'politico'
+      ? `Você é um assistente de consulta pública sobre política brasileira. Pesquise sobre o político "${q}" e responda APENAS com JSON válido (sem markdown, sem texto extra):
+{
+  "nome": "nome completo",
+  "partido_atual": "sigla - nome completo",
+  "cargo_atual": "cargo",
+  "estado": "UF",
+  "resumo": "bio política 2-3 frases",
+  "escândalos": [{"ano": "ano", "descricao": "descrição"}],
+  "investigacoes": "resumo das investigações e processos conhecidos",
+  "envolvidos_corrupcao": "número ou estimativa de escândalos/processos",
+  "fontes_principais": ["fonte1", "fonte2"],
+  "historico_cargos": [{"periodo": "período", "cargo": "cargo"}],
+  "observacao": "nota importante ou vazio"
+}`
+      : `Você é um assistente de consulta pública sobre política brasileira. Pesquise sobre o partido "${q}" e responda APENAS com JSON válido (sem markdown, sem texto extra):
+{
+  "nome": "nome completo do partido",
+  "sigla": "sigla",
+  "fundacao": "ano",
+  "ideologia": "ideologia política",
+  "presidente_atual": "nome",
+  "bancada": "número aproximado de parlamentares",
+  "resumo": "resumo 2-3 frases",
+  "escândalos_principais": [{"ano": "ano", "descricao": "descrição"}],
+  "membros_investigados": "estimativa de membros investigados por corrupção",
+  "casos_emblematicos": "principais casos de corrupção",
+  "historico_relevante": [{"periodo": "período", "evento": "evento"}],
+  "observacao": "nota importante ou vazio"
+}`;
+
+    try {
+      const resp = await fetch("https://api.anthropic.com/v1/messages", {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+          "x-api-key": ANTHROPIC_API_KEY,
+          "anthropic-version": "2023-06-01"
+        },
+        body: JSON.stringify({
+          model: "claude-sonnet-4-20250514",
+          max_tokens: 1000,
+          tools: [{ type: "web_search_20250305", name: "web_search" }],
+          system: "Responda APENAS com JSON válido, sem texto adicional, sem markdown, sem backticks.",
+          messages: [{ role: "user", content: prompt }]
+        })
+      });
+
+      const data = await resp.json();
+      let texto = data.content.filter(b => b.type === "text").map(b => b.text).join("");
+      let info;
+      try {
+        info = JSON.parse(texto.replace(/```json|```/g, "").trim());
+      } catch {
+        el.innerHTML = `<div class="card"><pre style="white-space:pre-wrap;font-size:14px">${texto}</pre></div>`;
+        return;
+      }
+
+      tipo === 'politico' ? renderPolitico(info, q) : renderPartido(info, q);
+
+    } catch (e) {
+      el.innerHTML = `<div class="card"><div class="alerta"><i class="fa-solid fa-circle-exclamation"></i> Erro ao consultar. Verifique sua chave de API e tente novamente.</div></div>`;
+    }
+  }
+
+  function renderPolitico(info, q) {
+    const el = document.getElementById('resultado');
+    const numEsc = (info.escândalos || []).length;
+
+    const escHtml = (info.escândalos || []).map(e => `
+      <div class="timeline-item danger">
+        <div class="ano"><i class="fa-solid fa-triangle-exclamation" style="color:#ef4444;margin-right:4px"></i>${e.ano || ''}</div>
+        <div class="desc">${e.descricao || ''}</div>
+      </div>`).join('');
+
+    const cargosHtml = (info.historico_cargos || []).map(c => `
+      <div class="timeline-item">
+        <div class="ano">${c.periodo || ''}</div>
+        <div class="desc">${c.cargo || ''}</div>
+      </div>`).join('');
+
+    el.innerHTML = `
+      <div class="card">
+        <div class="result-header">
+          <div class="avatar">${initials(info.nome || q)}</div>
+          <div class="result-meta">
+            <h2>${info.nome || q}</h2>
+            <p>${info.cargo_atual || ''} ${info.estado ? '· ' + info.estado : ''}</p>
+            <span class="badge">${info.partido_atual || ''}</span>
+          </div>
+        </div>
+
+        ${numEsc > 0 ? `<div class="alerta"><i class="fa-solid fa-circle-exclamation"></i><div><strong>${numEsc} escândalo(s) identificado(s).</strong> Envolvimentos estimados: ${info.envolvidos_corrupcao || 'não informado'}</div></div>` : ''}
+
+        <div class="section-title">Resumo</div>
+        <p class="resumo-text">${info.resumo || ''}</p>
+
+        <div class="info-grid">
+          <div class="info-item">
+            <div class="label">Investigações</div>
+            <div class="value">${info.investigacoes || 'Não encontrado'}</div>
+          </div>
+          <div class="info-item">
+            <div class="label">Fontes</div>
+            <div class="value">${(info.fontes_principais || []).join(', ') || 'N/A'}</div>
+          </div>
+        </div>
+
+        ${escHtml ? `<div class="section-title">Escândalos e problemas</div>${escHtml}` : ''}
+        ${cargosHtml ? `<div class="section-title">Histórico de cargos</div>${cargosHtml}` : ''}
+        ${info.observacao ? `<div class="alerta" style="margin-top:1rem"><i class="fa-solid fa-circle-info"></i>${info.observacao}</div>` : ''}
+
+        <div class="disclaimer">Informações obtidas via pesquisa na internet. Dados podem estar desatualizados. Consulte fontes oficiais (TSE, STF, TCU) para confirmação.</div>
+      </div>`;
+  }
+
+  function renderPartido(info, q) {
+    const el = document.getElementById('resultado');
+
+    const escHtml = (info.escândalos_principais || []).map(e => `
+      <div class="timeline-item danger">
+        <div class="ano"><i class="fa-solid fa-triangle-exclamation" style="color:#ef4444;margin-right:4px"></i>${e.ano || ''}</div>
+        <div class="desc">${e.descricao || ''}</div>
+      </div>`).join('');
+
+    const histHtml = (info.historico_relevante || []).map(h => `
+      <div class="timeline-item">
+        <div class="ano">${h.periodo || ''}</div>
+        <div class="desc">${h.evento || ''}</div>
+      </div>`).join('');
+
+    el.innerHTML = `
+      <div class="card">
+        <div class="result-header">
+          <div class="avatar partido">${(info.sigla || q).slice(0,2).toUpperCase()}</div>
+          <div class="result-meta">
+            <h2>${info.nome || q}</h2>
+            <p>${info.ideologia || ''} · Fundado em ${info.fundacao || '?'}</p>
+            <span class="badge">Bancada: ${info.bancada || 'N/A'}</span>
+          </div>
+        </div>
+
+        ${info.membros_investigados ? `<div class="alerta"><i class="fa-solid fa-circle-exclamation"></i><div><strong>Membros investigados por corrupção:</strong> ${info.membros_investigados}</div></div>` : ''}
+
+        <div class="section-title">Sobre o partido</div>
+        <p class="resumo-text">${info.resumo || ''}</p>
+
+        <div class="info-grid">
+          <div class="info-item">
+            <div class="label">Presidente atual</div>
+            <div class="value">${info.presidente_atual || 'N/A'}</div>
+          </div>
+          <div class="info-item">
+            <div class="label">Casos emblemáticos</div>
+            <div class="value">${info.casos_emblematicos || 'N/A'}</div>
+          </div>
+        </div>
+
+        ${escHtml ? `<div class="section-title">Escândalos envolvendo o partido</div>${escHtml}` : ''}
+        ${histHtml ? `<div class="section-title">Histórico relevante</div>${histHtml}` : ''}
+        ${info.observacao ? `<div class="alerta" style="margin-top:1rem"><i class="fa-solid fa-circle-info"></i>${info.observacao}</div>` : ''}
+
+        <div class="disclaimer">Informações obtidas via pesquisa na internet. Dados podem estar desatualizados. Consulte fontes oficiais (TSE, STF, TCU) para confirmação.</div>
+      </div>`;
+  }
+</script>
+</body>
+</html>
